@@ -194,6 +194,15 @@ export function SiteHeader() {
                 </a>
               </li>
             ))}
+            <li className="menu-cta-item">
+              <a
+                className="menu-cta-link"
+                href="#contact"
+                onClick={handleLinkClick}
+              >
+                Let&apos;s talk <span className="arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
           </ul>
         </nav>
 
