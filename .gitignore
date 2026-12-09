@@ -1,1 +1,12 @@
-node_modules
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# typescript
+tsconfig.tsbuildinfo
+
+# local env
+.env*.local

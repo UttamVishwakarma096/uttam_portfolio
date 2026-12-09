@@ -1,22 +1,8 @@
 import { CopyEmailButton } from "./components/CopyEmailButton";
 import { ScrollRevealObserver } from "./components/ScrollRevealObserver";
 import { SiteHeader } from "./components/SiteHeader";
+import { SkillsSection } from "./components/SkillsSection";
 import { TechMarquee } from "./components/TechMarquee";
-
-const skills = [
-  "JavaScript",
-  "React.js",
-  "Node.js",
-  "Express.js",
-  "MongoDB",
-  "MySQL",
-  "Python",
-  "Java",
-  "C / C++",
-  "Tailwind CSS",
-  "REST APIs",
-  "Git & GitHub",
-];
 
 const learning = [
   "Full Stack Web Development using MERN Stack",
@@ -31,6 +17,12 @@ const projectHighlights = [
   "Dynamic preference filtering & live search",
   "Category-based recommendation scoring",
   "Secure Express & MongoDB backend APIs",
+];
+
+const aboutFacts = [
+  { label: "Education", value: "BSc IT · Class of 2026" },
+  { label: "Core Stack", value: "MERN Full-Stack" },
+  { label: "Location", value: "Mumbai, India" },
 ];
 
 function Arrow() {
@@ -144,6 +136,14 @@ export default function Home() {
                 learning in public, solving problems with a team, and shipping
                 work that is both useful and easy to understand.
               </p>
+              <dl className="about-facts">
+                {aboutFacts.map((fact) => (
+                  <div key={fact.label}>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
               <a className="text-link" href="#contact">
                 A little more about me <Arrow />
               </a>
@@ -228,6 +228,13 @@ export default function Home() {
                   <span>Final year project · 2026</span>
                   <div className="project-links">
                     <a
+                      href="https://github.com/UttamVishwakarma096"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      GitHub <Arrow />
+                    </a>
+                    <a
                       href="https://vehicle-recom-sys.onrender.com"
                       target="_blank"
                       rel="noreferrer"
@@ -241,27 +248,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="skills shell section reveal" id="skills">
-          <div className="section-kicker">
-            <span>03</span>
-            <span>Toolkit</span>
-          </div>
-          <div className="skills-grid">
-            <h2>
-              Tools I use
-              <br />
-              <em>to make things work.</em>
-            </h2>
-            <ul className="skill-list" aria-label="Technical skills">
-              {skills.map((skill, index) => (
-                <li className="skill" key={skill}>
-                  <span>{padIndex(index)}</span>
-                  <strong>{skill}</strong>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <SkillsSection />
 
         <section className="learning section reveal">
           <div className="shell learning-grid">
@@ -319,7 +306,9 @@ export default function Home() {
               </div>
             </div>
             <div className="contact-bottom">
-              <span>Open to entry-level software &amp; web development roles</span>
+              <span>
+                Open to entry-level software &amp; web development roles
+              </span>
               <a
                 href="https://github.com/UttamVishwakarma096"
                 target="_blank"
