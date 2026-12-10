@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 
 type SkillCategory = "Frontend" | "Backend & DB" | "Languages & Tools";
 
@@ -35,15 +36,69 @@ function padIndex(index: number): string {
   return String(index + 1).padStart(2, "0");
 }
 
+function toTransitionSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export function SkillsSection() {
   const [activeCategory, setActiveCategory] = useState<"All" | SkillCategory>(
     "All"
   );
+  const activeTransitionRef = useRef<ViewTransition | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (activeTransitionRef.current) {
+        delete document.documentElement.dataset.skillsTransition;
+        activeTransitionRef.current = null;
+      }
+    };
+  }, []);
 
   const visibleSkills =
     activeCategory === "All"
       ? skills
       : skills.filter((skill) => skill.category === activeCategory);
+
+  const handleCategoryChange = (category: "All" | SkillCategory) => {
+    if (category === activeCategory) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const root = document.documentElement;
+
+    if (
+      prefersReducedMotion ||
+      typeof document.startViewTransition !== "function" ||
+      root.dataset.themeTransition
+    ) {
+      setActiveCategory(category);
+      return;
+    }
+
+    root.dataset.skillsTransition = "true";
+    const transition = document.startViewTransition(() => {
+      flushSync(() => {
+        setActiveCategory(category);
+      });
+    });
+    activeTransitionRef.current = transition;
+
+    transition.finished
+      .finally(() => {
+        if (activeTransitionRef.current === transition) {
+          delete root.dataset.skillsTransition;
+          activeTransitionRef.current = null;
+        }
+      })
+      .catch(() => {
+        // Ignore cleanup errors on aborted transitions
+      });
+  };
 
   return (
     <section className="skills shell section reveal" id="skills">
@@ -69,7 +124,7 @@ export function SkillsSection() {
                 type="button"
                 className="skill-filter-btn"
                 aria-pressed={activeCategory === category}
-                onClick={() => setActiveCategory(category)}
+                onClick={() => handleCategoryChange(category)}
               >
                 {category}
               </button>
@@ -79,7 +134,16 @@ export function SkillsSection() {
 
         <ul className="skill-list" aria-label="Technical skills">
           {visibleSkills.map((skill, index) => (
-            <li className="skill" key={skill.name}>
+            <li
+              className="skill"
+              key={skill.name}
+              style={
+                {
+                  "--skill-vt": `skill-${toTransitionSlug(skill.name)}`,
+                  "--skill-index": index,
+                } as CSSProperties
+              }
+            >
               <span>{padIndex(index)}</span>
               <div className="skill-text">
                 <strong>{skill.name}</strong>

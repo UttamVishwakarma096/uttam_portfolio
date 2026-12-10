@@ -213,6 +213,7 @@ export function SiteHeader() {
           </a>
         </div>
       </div>
+      <div className="scroll-progress" aria-hidden="true" />
     </header>
   );
 }
