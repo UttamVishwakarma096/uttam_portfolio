@@ -63,13 +63,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f0ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#121917" },
-  ],
+  width: "device-width",
+  initialScale: 1,
 };
 
-const themeInitScript = `try{var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;}}catch(e){}`;
+const THEME_COLOR_LIGHT = "#f2f0ea";
+const THEME_COLOR_DARK = "#121917";
+
+const themeInitScript = `try{var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;var c=s==="dark"?"${THEME_COLOR_DARK}":"${THEME_COLOR_LIGHT}";var t=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<t.length;i++)t[i].content=c;}}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -80,7 +81,19 @@ export default function RootLayout({
       className={`${dmSans.variable} ${spaceGrotesk.variable} ${dmMono.variable}`}
     >
       <head>
-        <meta name="color-scheme" content="light dark" />
+        <meta name="color-scheme" content="light dark" suppressHydrationWarning />
+        <meta
+          name="theme-color"
+          media="(prefers-color-scheme: light)"
+          content={THEME_COLOR_LIGHT}
+          suppressHydrationWarning
+        />
+        <meta
+          name="theme-color"
+          media="(prefers-color-scheme: dark)"
+          content={THEME_COLOR_DARK}
+          suppressHydrationWarning
+        />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>{children}</body>

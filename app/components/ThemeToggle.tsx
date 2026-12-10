@@ -3,6 +3,10 @@
 import { useEffect, useRef, type MouseEvent } from "react";
 
 const STORAGE_KEY = "color-scheme";
+const THEME_COLORS = {
+  light: "#f2f0ea",
+  dark: "#121917",
+} as const;
 const THEME_REVEAL_FEATHER_PX = 220;
 const FALLBACK_SMOOTHING_MS = 380;
 
@@ -28,12 +32,25 @@ function writeStoredScheme(value: "light" | "dark" | null): void {
 }
 
 function syncMeta(scheme: "light" | "dark" | null): void {
-  const meta = document.querySelector<HTMLMetaElement>(
+  const colorSchemeMeta = document.querySelector<HTMLMetaElement>(
     'meta[name="color-scheme"]'
   );
-  if (meta) {
-    meta.content = scheme ?? "light dark";
+  if (colorSchemeMeta) {
+    colorSchemeMeta.content = scheme ?? "light dark";
   }
+
+  const themeColorMetas = document.querySelectorAll<HTMLMetaElement>(
+    'meta[name="theme-color"]'
+  );
+  themeColorMetas.forEach((meta) => {
+    if (scheme) {
+      meta.content = THEME_COLORS[scheme];
+    } else {
+      meta.content = meta.media.includes("dark")
+        ? THEME_COLORS.dark
+        : THEME_COLORS.light;
+    }
+  });
 }
 
 function prefersReducedMotion(): boolean {
@@ -65,6 +82,7 @@ export function ThemeToggle() {
   };
 
   useEffect(() => {
+    syncMeta(readStoredScheme());
     const media = window.matchMedia("(prefers-color-scheme: dark)");
 
     const handleStorage = (event: StorageEvent) => {
