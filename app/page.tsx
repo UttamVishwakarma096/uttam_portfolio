@@ -268,7 +268,6 @@ export default function Home() {
                 <li className="learning-item" key={item}>
                   <span>{padIndex(index)}</span>
                   <p>{item}</p>
-                  <b aria-hidden="true">↗</b>
                 </li>
               ))}
             </ul>
