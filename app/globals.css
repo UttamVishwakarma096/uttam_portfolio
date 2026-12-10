@@ -573,16 +573,29 @@ ul {
   }
 
   /* Theme change animations: View Transitions radial reveal + icon morph */
+  html[data-theme-transition] body {
+    padding-block-start: var(--theme-header-height, 0px);
+  }
+
+  html[data-theme-transition] .site-header {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    view-transition-name: site-header;
+  }
+
   html[data-theme-transition] .theme-toggle-icon {
     view-transition-name: theme-toggle-icon;
   }
 
-  html[data-theme-transition]::view-transition-old(root) {
+  html[data-theme-transition]::view-transition-old(root),
+  html[data-theme-transition]::view-transition-old(site-header) {
     animation: none;
     mix-blend-mode: normal;
   }
 
-  html[data-theme-transition]::view-transition-new(root) {
+  html[data-theme-transition]::view-transition-new(root),
+  html[data-theme-transition]::view-transition-new(site-header) {
     --theme-reveal-r: calc(
       var(--theme-reveal-progress) * var(--theme-reveal-end, 2200px)
     );
@@ -626,8 +639,13 @@ ul {
     z-index: 1;
   }
 
-  html[data-theme-transition]::view-transition-group(theme-toggle-icon) {
+  html[data-theme-transition]::view-transition-group(site-header) {
     z-index: 2;
+    animation: none;
+  }
+
+  html[data-theme-transition]::view-transition-group(theme-toggle-icon) {
+    z-index: 3;
   }
 
   html[data-theme-transition]::view-transition-old(theme-toggle-icon) {

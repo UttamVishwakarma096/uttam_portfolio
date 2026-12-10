@@ -104,6 +104,15 @@ export function ThemeToggle() {
       if (smoothingTimerRef.current !== null) {
         window.clearTimeout(smoothingTimerRef.current);
       }
+      if (activeTransitionRef.current) {
+        const root = document.documentElement;
+        delete root.dataset.themeTransition;
+        root.style.removeProperty("--theme-reveal-x");
+        root.style.removeProperty("--theme-reveal-y");
+        root.style.removeProperty("--theme-reveal-end");
+        root.style.removeProperty("--theme-header-height");
+        activeTransitionRef.current = null;
+      }
     };
   }, []);
 
@@ -151,6 +160,16 @@ export function ThemeToggle() {
       Math.max(y, window.innerHeight - y)
     );
 
+    const header = document.querySelector<HTMLElement>(".site-header");
+    if (header) {
+      root.style.setProperty(
+        "--theme-header-height",
+        `${header.getBoundingClientRect().height}px`
+      );
+    } else {
+      root.style.removeProperty("--theme-header-height");
+    }
+
     root.style.setProperty("--theme-reveal-x", `${x}px`);
     root.style.setProperty("--theme-reveal-y", `${y}px`);
     root.style.setProperty(
@@ -169,6 +188,7 @@ export function ThemeToggle() {
           root.style.removeProperty("--theme-reveal-x");
           root.style.removeProperty("--theme-reveal-y");
           root.style.removeProperty("--theme-reveal-end");
+          root.style.removeProperty("--theme-header-height");
           activeTransitionRef.current = null;
         }
       })
